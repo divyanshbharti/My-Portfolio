@@ -27,11 +27,11 @@ For the best local-development experience, serve the folder with a local web ser
 ## Project structure
 
 ```text
-Portfolio-Website/
+Task-1/
 ├── index.html    # Page structure and portfolio content
 ├── style.css     # Responsive visual design
 ├── script.js     # Mobile menu and scroll animations
-└── assets/       # Static assets (if added later)
+└── README.md     # Project documentation
 ```
 
 ## Contact
