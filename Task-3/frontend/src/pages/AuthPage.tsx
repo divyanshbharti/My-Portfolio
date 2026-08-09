@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+
+export function AuthPage({register=false}:{register?:boolean}) {
+  const [form,setForm]=useState<Record<string,string>>({}); const [error,setError]=useState(""); const [loading,setLoading]=useState(false); const nav=useNavigate(); const auth=useAuth();
+  async function submit(e:React.FormEvent){e.preventDefault();setError("");if(register&&form.password!==form.confirm_password){setError("Passwords do not match");return}setLoading(true);try{const r=await api<{access_token:string;user:{id:number;name:string;email:string}}>(`/api/auth/${register?"register":"login"}`,{method:"POST",body:JSON.stringify(form)});auth.setSession(r.access_token,r.user);nav("/dashboard")}catch(err){setError(err instanceof Error?err.message:"Unable to continue")}finally{setLoading(false)}}
+  return <main><Link className="brand" to="/">CollabSpace</Link><section className="auth-card"><p className="eyebrow">REAL-TIME COLLABORATION</p><h1>{register?"Create your account":"Welcome back"}</h1><p>{register?"Start sharing notes and coding files.":"Sign in to your workspace."}</p><form onSubmit={submit}>{register&&<input required minLength={2} placeholder="Name" onChange={e=>setForm({...form,name:e.target.value})}/>}<input required type="email" placeholder="Email" onChange={e=>setForm({...form,email:e.target.value})}/><input required minLength={register?8:1} type="password" placeholder="Password" onChange={e=>setForm({...form,password:e.target.value})}/>{register&&<input required type="password" placeholder="Confirm password" onChange={e=>setForm({...form,confirm_password:e.target.value})}/>}<button disabled={loading}>{loading?"Please wait…":register?"Create account":"Login"}</button>{error&&<p className="error" role="alert">{error}</p>}</form><p>{register?"Already have an account?":"New to CollabSpace?"} <Link to={register?"/login":"/register"}>{register?"Login":"Create account"}</Link></p></section></main>
+}
